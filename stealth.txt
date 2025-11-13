@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passive Electromagnetic / Low Observable Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            margin: 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-content {
+            padding: 40px;
+        }
+
+        .question-counter {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .question {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            background: #e8e9ff;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option-letter {
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 1.05em;
+        }
+
+        .option.selected {
+            background: #e8e9ff;
+            border-color: #667eea;
+            border-width: 3px;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.05em;
+            line-height: 1.6;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 4em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 30px 0;
+        }
+
+        .results h2 {
+            font-size: 2em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .results p {
+            font-size: 1.2em;
+            color: #666;
+            margin: 10px 0;
+        }
+
+        .grade {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .grade-excellent {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .grade-good {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .grade-pass {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .grade-fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-content {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .question {
+                font-size: 1.1em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Stealth Technology Quiz</h1>
+            <p>Test din kunnskap om Passive Electromagnetic / Low Observable</p>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="quiz-content" id="quizContent">
+            <!-- Quiz content will be inserted here -->
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Hva står forkortelsen LO for?",
+                options: ["Low Optical", "Low Observable", "Light Observation"],
+                correct: 1
+            },
+            {
+                question: "Hvilket EM-spektrum må dekkes for stealth-teknologi?",
+                options: ["Bare radar og IR", "UV, synlig lys, IR, mikrobølger og radiobølger", "Kun radiobølger"],
+                correct: 1
+            },
+            {
+                question: "Hva var 'Dazzle camouflage' designet for under 1. verdenskrig?",
+                options: ["Å gjøre skip usynlige", "Å forvirre fiendens estimat av avstand og retning", "Å absorbere radar"],
+                correct: 1
+            },
+            {
+                question: "Hvilket materiale brukte tyskerne på U-480 ubåten?",
+                options: ["Karbonfiber", "Anechoic tile gummibelegg", "Aluminium"],
+                correct: 1
+            },
+            {
+                question: "Hvem skrev teksten om 'Method of Edge Waves'?",
+                options: ["Kelly Johnson", "Pyotr Ufimtsev", "Clarence Johnson"],
+                correct: 1
+            },
+            {
+                question: "Hva var 'Have Blue'?",
+                options: ["En kamuflasjeteknikk", "Første stealth-fly demonstrator", "En type radar"],
+                correct: 1
+            },
+            {
+                question: "Hvilket fly var resultatet av Have Blue-programmet?",
+                options: ["B-2 Spirit", "F-117 Nighthawk", "SR-71 Blackbird"],
+                correct: 1
+            },
+            {
+                question: "Hva er Edge Wave-teorien basert på?",
+                options: ["Størrelse på objektet", "Kantens konfigurasjon", "Materialets vekt"],
+                correct: 1
+            },
+            {
+                question: "Hva kalles formen Lockheed designet basert på Edge Wave-teori?",
+                options: ["Black Diamond", "Hopeless Diamond", "Hope Crystal"],
+                correct: 1
+            },
+            {
+                question: "Hva er et meta-materiale?",
+                options: ["Et naturlig forekommende materiale", "Et materiale konstruert med egenskaper som ikke finnes naturlig", "Et metallisk materiale"],
+                correct: 1
+            },
+            {
+                question: "Hva er et dielektrisk materiale?",
+                options: ["En god leder", "Et isolerende materiale eller svært dårlig leder", "Et magnetisk materiale"],
+                correct: 1
+            },
+            {
+                question: "Hva måler RCS?",
+                options: ["Objektets faktiske størrelse", "Hvor detekterbart et objekt er av radar", "Objektets vekt"],
+                correct: 1
+            },
+            {
+                question: "Hvilken enhet brukes for RCS?",
+                options: ["Meter (m)", "Kvadratmeter (m²)", "Kilo (kg)"],
+                correct: 1
+            },
+            {
+                question: "For å redusere deteksjonsavstand til 1/10, hvor mye må RCS reduseres?",
+                options: ["10 ganger", "100 ganger", "10 000 ganger"],
+                correct: 2
+            },
+            {
+                question: "Hva er specular reflection?",
+                options: ["Diffus refleksjon", "Refleksjonsvinkelen er lik innfallsvinkelen", "Absorpsjon av radar"],
+                correct: 1
+            },
+            {
+                question: "Hva er et dihedral corner?",
+                options: ["Ett flatt hjørne", "To vinkelrette flater som reflekterer radar tilbake", "Tre vinkelrette flater"],
+                correct: 1
+            },
+            {
+                question: "Hva er et trihedral corner/retroreflector?",
+                options: ["To vinkelrette flater", "Tre vinkelrette flater som reflekterer tilbake uansett posisjon", "Fire vinkelrette flater"],
+                correct: 1
+            },
+            {
+                question: "Hva bidrar mest til RCS?",
+                options: ["Materialvalg", "Spekulær refleksjon", "Objektets vekt"],
+                correct: 1
+            },
+            {
+                question: "Hvor mye av RCS-reduksjon kommer fra shaping?",
+                options: ["~50%", "~70%", "~90%"],
+                correct: 2
+            },
+            {
+                question: "Hva er Rayleigh region?",
+                options: ["Når bølgelengden er mye større enn målstørrelsen", "Når bølgelengden er lik målstørrelsen", "Når bølgelengden er mindre enn målstørrelsen"],
+                correct: 0
+            },
+            {
+                question: "Hva er resonant region?",
+                options: ["λ >> størrelse", "λ = 1x til 10x størrelse", "λ << størrelse"],
+                correct: 1
+            },
+            {
+                question: "Hva er optics region?",
+                options: ["Når bølgelengden er større enn målet", "Når bølgelengden er lik målet", "Når bølgelengden er mye mindre enn målet"],
+                correct: 2
+            },
+            {
+                question: "Hva er traveling waves?",
+                options: ["Bølger som absorberes", "Bølger som propagerer langs overflaten med lysets hastighet", "Bølger som stopper ved kanten"],
+                correct: 1
+            },
+            {
+                question: "Ved hvilken vinkel oppstår traveling waves?",
+                options: ["90 grader", "45 grader", "25-30 grader lav grazing angle"],
+                correct: 2
+            },
+            {
+                question: "Hva er creeping waves?",
+                options: ["Bølger som reflekteres direkte", "Bølger lansert langs skyggelagte overflater", "Bølger som absorberes fullstendig"],
+                correct: 1
+            },
+            {
+                question: "Hva er end-region returns?",
+                options: ["Refleksjoner fra midten", "Spredesentre fra diskontinuiteter ved kanter", "Absorpsjon ved kanter"],
+                correct: 1
+            },
+            {
+                question: "Hva står RAM for?",
+                options: ["Radio Absorbing Metal", "Radar Absorbing Material", "Radiation Absorption Method"],
+                correct: 1
+            },
+            {
+                question: "Hva står RAS for?",
+                options: ["Radar Absorbing Structure", "Radio Active System", "Reflective Absorption Surface"],
+                correct: 0
+            },
+            {
+                question: "Hva er hovedulempen med RAM?",
+                options: ["For lett", "Kun effektiv ved bestemte frekvenser og vinkler", "For sterkt"],
+                correct: 1
+            },
+            {
+                question: "Hva kalles 'quarter wavelength resonant layers'?",
+                options: ["Traveling layers", "Resonant materials", "Absorption layers"],
+                correct: 1
+            },
+            {
+                question: "Hva er en Dallenbach layer?",
+                options: ["En reflekterende overflate", "Et homogent absorpsjonslag på et ledende plan", "Et transparent lag"],
+                correct: 1
+            },
+            {
+                question: "Hva er Salisbury Screen?",
+                options: ["En metallskjerm", "Et resistivt ark ¼ bølgelengde foran metallbacken", "En glasskjerm"],
+                correct: 1
+            },
+            {
+                question: "Hva er Jaumann layers?",
+                options: ["Ett lag absorbent", "Flerlag-design for å øke båndbredde", "Reflekterende lag"],
+                correct: 1
+            },
+            {
+                question: "Hva er impedance matching?",
+                options: ["Å øke refleksjon", "Å designe impedans for å maksimere kraftoverføring", "Å blokkere signaler"],
+                correct: 1
+            },
+            {
+                question: "Hva er magnetic RAM basert på?",
+                options: ["Gullpartikler", "Jern/ferritt partikler i dielektrisk matriks", "Aluminiumpartikler"],
+                correct: 1
+            },
+            {
+                question: "Hvordan fungerer magnetic RAM?",
+                options: ["Reflekterer radar", "Molekylære oscillasjoner konverterer energi til varme", "Absorberer lys"],
+                correct: 1
+            },
+            {
+                question: "Hva er di-electric RAM?",
+                options: ["Magnetisk materiale", "Resistivt lag over dielektrisk avstandsholder", "Ledende materiale"],
+                correct: 1
+            },
+            {
+                question: "Hva er Circuit Analog RAM?",
+                options: ["RAM uten elektronikk", "RAM med kapasitans og induktans egenskaper", "RAM kun med resistans"],
+                correct: 1
+            },
+            {
+                question: "Hva er Carbon Nanotubes (CNT)?",
+                options: ["Store karbonrør", "Nanoteknologi med eksepsjonell ledningsevne", "Keramiske rør"],
+                correct: 1
+            },
+            {
+                question: "Hva er Split-Ring Resonator (SRR)?",
+                options: ["Sirkulære antenner", "Geometriske mønstre som lader som kondensatorer", "Lineære ledere"],
+                correct: 1
+            },
+            {
+                question: "Hva er FSS?",
+                options: ["Fast Scanning System", "Frequency Selective Surface", "Field Sensor Surface"],
+                correct: 1
+            },
+            {
+                question: "Hvordan fungerer FSS?",
+                options: ["Reflekterer alt", "Transparent i noen frekvensbånd, reflekterende i andre", "Absorberer alt"],
+                correct: 1
+            },
+            {
+                question: "Hvorfor metalliseres cockpit-kupler?",
+                options: ["For styrke", "For å reflektere radarbølger", "For estetikk"],
+                correct: 1
+            },
+            {
+                question: "Hvilket metall brukes ofte for å metallisere kupler?",
+                options: ["Sølv", "Gull eller indium tinn oksid", "Kobber"],
+                correct: 1
+            },
+            {
+                question: "Hva brukes serpentine ducts til?",
+                options: ["Luftfiltrering", "Å skjule motoren bak strukturer", "Kjøling"],
+                correct: 1
+            },
+            {
+                question: "Hva er AESA radar?",
+                options: ["Analog radar", "Active Electronically Scanned Array", "Acoustic Echo Scanning Array"],
+                correct: 1
+            },
+            {
+                question: "Hva står SONAR for?",
+                options: ["Sound Navigation And Ranging", "Sonic Observation Navigation And Recording", "Subsurface Object Navigation And Recognition"],
+                correct: 0
+            },
+            {
+                question: "Hvor fort beveger lyd seg i vann?",
+                options: ["~350 m/s", "~1500 m/s", "~3000 m/s"],
+                correct: 1
+            },
+            {
+                question: "Hvor fort beveger lyd seg i luft?",
+                options: ["~150 m/s", "~350 m/s", "~750 m/s"],
+                correct: 1
+            },
+            {
+                question: "Hva er anechoic tiles?",
+                options: ["Reflekterende fliser", "Gummibelegg med luftlommer for å beseire sonar", "Keramiske fliser"],
+                correct: 1
+            },
+            {
+                question: "Hva er cavitation?",
+                options: ["Luftbobler som imploderer og lager lyd", "Stillhet under vann", "Propelldesign"],
+                correct: 0
+            },
+            {
+                question: "Hva foretrekkes over propeller på moderne ubåter?",
+                options: ["Jet engines", "Pump-jet propulsors", "Paddle wheels"],
+                correct: 1
+            },
+            {
+                question: "Hva er HSI noise?",
+                options: ["High Speed Impulsive noise fra transonic shock", "Helicopter Spinning Interference", "High Sound Intensity"],
+                correct: 0
+            },
+            {
+                question: "Hva er BVI?",
+                options: ["Blade Visual Interference", "Blade-Vortex Interaction", "Basic Vibration Indicator"],
+                correct: 1
+            },
+            {
+                question: "Hva er en Fenestron tail?",
+                options: ["En lang halerotor", "En halerotor fordypet i fairing", "Ingen halerotor"],
+                correct: 1
+            },
+            {
+                question: "Hva betyr NOTAR?",
+                options: ["New Optimal Tail Rotor", "NO TAil Rotor", "Noise Optimization Technology And Reduction"],
+                correct: 1
+            },
+            {
+                question: "Hvordan fungerer NOTAR?",
+                options: ["Stor rotor", "Luft blåses ut av ventiler langs halebommen", "Ekstra motor"],
+                correct: 1
+            },
+            {
+                question: "Hva er en muffler?",
+                options: ["En motor del", "Akustisk enhet for å redusere lyd", "Et filter"],
+                correct: 1
+            },
+            {
+                question: "Hva står IR for?",
+                options: ["Internal Radiation", "Infrared", "Intensity Reflection"],
+                correct: 1
+            },
+            {
+                question: "Hvilke objekter avgir IR stråling?",
+                options: ["Kun varme objekter", "Alle objekter over absolutt null", "Kun metalliske objekter"],
+                correct: 1
+            },
+            {
+                question: "Hva står FLIR for?",
+                options: ["Fast Light Imaging Radar", "Forward Looking Infrared", "Frequency Limited IR"],
+                correct: 1
+            },
+            {
+                question: "Hvilket bølgelengdeområde opererer LWIR i?",
+                options: ["1-3 μm", "3-5 μm", "8-12 μm"],
+                correct: 2
+            },
+            {
+                question: "Hvilket bølgelengdeområde opererer MWIR i?",
+                options: ["1-3 μm", "3-5 μm", "8-12 μm"],
+                correct: 1
+            },
+            {
+                question: "Hva er IRST?",
+                options: ["Internal Radar System Technology", "Infrared Search and Track", "Integrated Reconnaissance Scanning Tool"],
+                correct: 1
+            },
+            {
+                question: "Hva måler emissivity?",
+                options: ["Størrelse", "Evne til å avgi infrarød energi", "Vekt"],
+                correct: 1
+            },
+            {
+                question: "Hva er verdien av emissivity for et perfekt svartkropp?",
+                options: ["0", "0.5", "1.0"],
+                correct: 2
+            },
+            {
+                question: "Hva er LEP?",
+                options: ["Light Emitting Paint", "Low Emissivity Paint", "Laser Emission Protection"],
+                correct: 1
+            },
+            {
+                question: "Hva betyr NIR compliant?",
+                options: ["Beskytter mot varme", "Minimerer NIR og UV reflektert lys", "Øker synlighet"],
+                correct: 1
+            },
+            {
+                question: "Hvilket stoff brukes ofte i NIR compliant gear?",
+                options: ["Polyester", "Nyco (Nylon/Cotton)", "Silke"],
+                correct: 1
+            },
+            {
+                question: "Hva er Black Silicon?",
+                options: ["Svart farget silisium", "Silisium med nadelformet overflate for høy absorpsjon", "Silisium oksid"],
+                correct: 1
+            },
+            {
+                question: "Hva er den største IR-bidragsyteren fra bak i MWIR?",
+                options: ["Vingene", "Motorens 'hot parts' - dyse og turbin", "Cockpiten"],
+                correct: 1
+            },
+            {
+                question: "Hva er chevrons på dyser?",
+                options: ["Glatte kanter", "Takker som skaper virvler for blanding", "Rette snitt"],
+                correct: 1
+            },
+            {
+                question: "Hva var 'Panther Piss' tilsatt A-12 drivstoff?",
+                options: ["Vann", "Cesium", "Alkohol"],
+                correct: 1
+            },
+            {
+                question: "Hva står LiDAR for?",
+                options: ["Light Detection And Ranging", "Laser Identification And Recording", "Long Distance Radar"],
+                correct: 0
+            },
+            {
+                question: "Hvordan fungerer LiDAR?",
+                options: ["Radiobølger", "Laserpuls måler tid og avstand", "Lydbølger"],
+                correct: 1
+            },
+            {
+                question: "Hva er LRCS?",
+                options: ["Long Range Communication System", "Laser RCS", "Light Reflecting Cross Section"],
+                correct: 1
+            },
+            {
+                question: "Hvorfor er LRCS høyere enn RCS?",
+                options: ["Større bølgelengde", "Laserbølger har kortere bølgelengde og høyere frekvens", "Sterkere signal"],
+                correct: 1
+            },
+            {
+                question: "Hva kan LiDAR detektere bak fly?",
+                options: ["Motoren", "Wake signature / kjølvannsturbulens", "Cockpiten"],
+                correct: 1
+            },
+            {
+                question: "Hva er CAT?",
+                options: ["Computer Aided Tracking", "Clear Air Turbulence", "Coordinated Attack Technology"],
+                correct: 1
+            },
+            {
+                question: "Hvilke bølgelengder bruker optical radar under vann?",
+                options: ["Rødt lys 600-700 nm", "Blå-grønt lys 470-550 nm", "UV lys 200-400 nm"],
+                correct: 1
+            },
+            {
+                question: "Hvor dypt kan moderne LIDAR se under vann?",
+                options: ["50 m", "200 m, projisert til 500 m", "1000 m"],
+                correct: 1
+            },
+            {
+                question: "Hva detekterer UV-sensorer primært på fly?",
+                options: ["Flystruktur", "Motorens plume/eksos", "Vinger"],
+                correct: 1
+            },
+            {
+                question: "Hvilken UV-bånd absorberes mest av ozon?",
+                options: ["UVA (50%)", "UVB (90%)", "UVC (99%)"],
+                correct: 2
+            },
+            {
+                question: "Hvilket bølgelengdebånd kalles 'solar-blind'?",
+                options: ["200-250 nm", "250-290 nm", "400-500 nm"],
+                correct: 1
+            },
+            {
+                question: "Hva står MAD for?",
+                options: ["Magnetic Anomaly Detector", "Metal Analysis Device", "Mechanical Acoustic Detector"],
+                correct: 0
+            },
+            {
+                question: "Hva detekterer MAD?",
+                options: ["Lyd", "Forstyrrelser i jordens magnetfelt", "Radarbølger"],
+                correct: 1
+            },
+            {
+                question: "Hva er ferromagnetic materials?",
+                options: ["Ikke-magnetiske", "Materialer med permanent magnetisk moment", "Kun jern"],
+                correct: 1
+            },
+            {
+                question: "Hva er deperming?",
+                options: ["Tilføring av magnetisme", "Fjerning av permanent magnetfelt", "Økning av magnetisme"],
+                correct: 1
+            },
+            {
+                question: "Hva er degaussing?",
+                options: ["Fjerning av permanent felt", "Fjerning av indusert magnetfelt", "Måling av magnetisme"],
+                correct: 1
+            },
+            {
+                question: "Hvordan fungerer degaussing coils?",
+                options: ["Øker magnetfeltet", "Skaper motsatt felt for å nulle ut netto felt", "Blokkerer magnetiske felt"],
+                correct: 1
+            },
+            {
+                question: "Hva er en Bernoulli Hump?",
+                options: ["En lydbølge", "En stigning i havoverflaten over ubåt", "En radarrefleksjon"],
+                correct: 1
+            },
+            {
+                question: "Hva er Kelvin wake?",
+                options: ["Magnetisk felt", "Kjølvannsmønster fra fartøy", "Akustisk signatur"],
+                correct: 1
+            },
+            {
+                question: "Hva står SOKS for?",
+                options: ["Sound Observation Kinetic System", "Systema Obnaruzhenya Kilvaternogo Sleda", "Submarine Optical Keeping System"],
+                correct: 1
+            },
+            {
+                question: "Hvor lenge kan SOKS detektere kjølvann?",
+                options: ["5-10 minutter", "30 minutter til flere timer", "24 timer"],
+                correct: 1
+            },
+            {
+                question: "Hva er bioluminescence?",
+                options: ["Kunstig lys", "Utsendelse av lys fra levende organismer", "Solrefleksjon"],
+                correct: 1
+            },
+            {
+                question: "Hvilken farge avgir bioluminescente organismer?",
+                options: ["Rødt", "Blå-grønt", "Gult"],
+                correct: 1
+            },
+            {
+                question: "Hva forårsaker internal waves?",
+                options: ["Vind", "Ubåt som passerer gjennom tetthetsdiskontinuitet", "Tidevann"],
+                correct: 1
+            },
+            {
+                question: "Hvor mange grunnleggende RCS reduksjonstilnærminger finnes?",
+                options: ["2", "4", "6"],
+                correct: 1
+            },
+            {
+                question: "Hvilke fire RCS-reduksjonsmåter er det?",
+                options: ["Form, materiale, passiv kansellering, aktiv kansellering", "Størrelse, vekt, farge, form", "Radar, IR, UV, lyd"],
+                correct: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let answered = false;
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function loadQuestion() {
+            selectedAnswer = null;
+            answered = false;
+            
+            const q = questions[currentQuestion];
+            const html = `
+                <div class="question-counter">Spørsmål ${currentQuestion + 1} av ${questions.length}</div>
+                <div class="question">${q.question}</div>
+                <div class="options">
+                    ${q.options.map((option, index) => `
+                        <div class="option" onclick="selectAnswer(${index})">
+                            <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                            <div class="option-text">${option}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="checkAnswer()" id="checkBtn" disabled>
+                        Sjekk svar
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextQuestion()" id="nextBtn" style="display: none;">
+                        Neste spørsmål →
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('quizContent').innerHTML = html;
+            updateProgress();
+        }
+
+        function selectAnswer(index) {
+            if (answered) return;
+            
+            selectedAnswer = index;
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.remove('selected');
+                if (i === index) {
+                    opt.classList.add('selected');
+                }
+            });
+            
+            document.getElementById('checkBtn').disabled = false;
+        }
+
+        function checkAnswer() {
+            if (selectedAnswer === null || answered) return;
+            
+            answered = true;
+            const q = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach(opt => opt.classList.add('disabled'));
+            
+            if (selectedAnswer === q.correct) {
+                score++;
+                options[selectedAnswer].classList.add('correct');
+                
+                const feedback = document.createElement('div');
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = '<strong>✓ Riktig!</strong> Godt jobbet!';
+                document.querySelector('.options').after(feedback);
+            } else {
+                options[selectedAnswer].classList.add('incorrect');
+                options[q.correct].classList.add('correct');
+                
+                const feedback = document.createElement('div');
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = `<strong>✗ Feil.</strong> Riktig svar er: ${String.fromCharCode(65 + q.correct)}) ${q.options[q.correct]}`;
+                document.querySelector('.options').after(feedback);
+            }
+            
+            document.getElementById('checkBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const percentage = Math.round((score / questions.length) * 100);
+            let grade, gradeClass, message;
+            
+            if (percentage >= 90) {
+                grade = 'Utmerket!';
+                gradeClass = 'grade-excellent';
+                message = 'Du har eksepsjonell kunnskap om stealth-teknologi!';
+            } else if (percentage >= 75) {
+                grade = 'Meget godt!';
+                gradeClass = 'grade-good';
+                message = 'Du har solid kunnskap om Low Observable teknologi.';
+            } else if (percentage >= 60) {
+                grade = 'Bestått';
+                gradeClass = 'grade-pass';
+                message = 'Du har grunnleggende kunnskap, men det er rom for forbedring.';
+            } else {
+                grade = 'Ikke bestått';
+                gradeClass = 'grade-fail';
+                message = 'Du bør lese gjennom materialet på nytt.';
+            }
+            
+            const html = `
+                <div class="results">
+                    <h2>Quiz fullført! 🎉</h2>
+                    <div class="score-display">${score}/${questions.length}</div>
+                    <div class="grade ${gradeClass}">${grade}</div>
+                    <p><strong>Poengsum:</strong> ${percentage}%</p>
+                    <p>${message}</p>
+                    <div class="button-group" style="margin-top: 40px;">
+                        <button class="btn btn-primary" onclick="restartQuiz()">
+                            🔄 Start på nytt
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('quizContent').innerHTML = html;
+            document.getElementById('progressFill').style.width = '100%';
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        // Start quiz
+        loadQuestion();
+    </script>
+</body>
+</html>
